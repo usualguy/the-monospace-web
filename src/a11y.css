@@ -1,0 +1,107 @@
+/* ==========================================================================
+   a11y.css — focus indicators and control states
+   --------------------------------------------------------------------------
+   Kept in its own file, and written to depend on nothing else here, so it can
+   be offered upstream as a self-contained patch.
+
+   Load last.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Focus
+   --------------------------------------------------------------------------
+   index.css does:
+
+       button:focus, input:focus { --border-thickness: 3px; outline: none; }
+
+   Three problems in one rule:
+
+     1. It removes the outline in favour of a 2px -> 3px border change. A 1px
+        difference is very hard to perceive, and WCAG 2.2 SC 2.4.11 asks for a
+        focus indicator with real area and contrast.
+     2. Borders sit inside `border-box`, so growing one shrinks the content box
+        — focusing a control visibly reflows its own contents.
+     3. `:focus` also matches mouse clicks, so every control flashes an
+        indicator when clicked.
+
+   An outline fixes all three: it does not participate in layout, so nothing
+   moves, and `:focus-visible` restricts it to keyboard interaction.
+   ------------------------------------------------------------------------ */
+
+button:focus,
+input:focus,
+select:focus,
+textarea:focus,
+summary:focus,
+[href]:focus,
+[tabindex]:focus {
+  /* Undo the border swap: keep the resting thickness on focus. */
+  --border-thickness: 2px;
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width, 2px) solid var(--color-focus, currentColor);
+  outline-offset: var(--focus-ring-offset, 2px);
+}
+
+/* Only suppress the default ring where the rule above provides one. */
+:focus:not(:focus-visible) { outline: none; }
+
+/* --------------------------------------------------------------------------
+   Disabled
+   --------------------------------------------------------------------------
+   index.css has no disabled styling at all, so a disabled control is
+   indistinguishable from an active one. Contrast here is intentionally
+   reduced — WCAG exempts disabled controls — but stays legible enough to read
+   the label.
+   ------------------------------------------------------------------------ */
+
+:is(button, input, select, textarea):disabled,
+[aria-disabled="true"] {
+  background: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+  border-color: var(--color-disabled-border);
+  cursor: not-allowed;
+}
+
+/* The press is a physical affordance; a dead control should not offer it. */
+:is(button, input):disabled:active,
+[aria-disabled="true"]:active { transform: none; }
+
+label:has(> input:disabled) {
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+}
+
+/* NOTE: no `[readonly]` styling here on purpose. Tinting readonly fields is a
+   reasonable idea in the abstract, but index.css's grid demo uses readonly
+   inputs as plain layout boxes, so the rule repaints part of the upstream
+   page. A layer that changes how the base's own documentation looks has
+   overstepped. Style readonly per-project if you want it. */
+
+/* --------------------------------------------------------------------------
+   Invalid
+   --------------------------------------------------------------------------
+   Driven by aria-invalid rather than :invalid, so the visual state matches
+   what assistive technology is told, and does not fire on fields the user has
+   not reached yet.
+   ------------------------------------------------------------------------ */
+
+:is(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+/* --------------------------------------------------------------------------
+   Motion
+   ------------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

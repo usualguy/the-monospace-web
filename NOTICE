@@ -1,0 +1,82 @@
+This repository is a fork of The Monospace Web by Oskar Wickström.
+
+    Upstream:  https://github.com/owickstrom/the-monospace-web
+    License:   MIT (see LICENSE.md) — Copyright 2024 Oskar Wickström
+
+The design is his. The grid, the type treatment, the tables, the tree, the
+masthead, the ASCII drawings, the form controls, and the demo document are all
+upstream work, unmodified.
+
+Unchanged from upstream:  src/reset.css, src/index.css, src/index.js,
+                          demo/index.md, demo/template.html, index.html
+
+Changed:                  Makefile — additively only. His index.html rule is
+                          byte-for-byte unchanged; a components.html target and
+                          a check target are appended.
+
+--------------------------------------------------------------------------------
+Added in this fork
+--------------------------------------------------------------------------------
+
+  src/tokens.css        Full color ramps (neutral + accent/success/warning/
+                        danger), semantic aliases, and a three-state dark mode
+                        (system / explicit light / explicit dark). Bridges to
+                        index.css by re-pointing its four color properties at
+                        the ramps, so upstream CSS is untouched but becomes
+                        theme-aware. Metrics flow the other way: --grid-unit
+                        and --border-width derive from index.css's
+                        --line-height and --border-thickness, which stay
+                        canonical.
+
+  src/components.css    The components a UI needs and index.css has no rule
+                        for: select, card, dialog, tabs, toast, badge,
+                        fieldset, blockquote, kbd, dl, caption, table
+                        modifiers, and layout utilities. Contains nothing
+                        index.css already styles.
+
+  src/a11y.css          Focus indicators and control states. index.css uses
+                        `:focus { --border-thickness: 3px; outline: none }`,
+                        a 1px indicator that also reflows the control's own
+                        content and fires on mouse click; this replaces it
+                        with a `:focus-visible` outline. Adds disabled and
+                        aria-invalid styling, which upstream does not have.
+
+  tools/check-contrast.py   Parses tokens.css, resolves var() chains to hex,
+                            and asserts every text and non-text pairing meets
+                            WCAG AA in both themes. Fails if the two dark
+                            blocks drift apart.
+
+  tools/check-grid.js       Renders a page in headless Chrome and reports any
+                            element whose position or height leaves the
+                            character grid.
+
+  demo/components.md        Source for the component gallery, built by the
+  components.html           same pandoc pipeline and template as upstream's
+                            index.html.
+
+--------------------------------------------------------------------------------
+
+The added files are offered under the same MIT license as the original, so the
+whole tree stays under one license and remains compatible upstream.
+
+Loading order matters — the bridge in tokens.css relies on being parsed after
+index.css:
+
+    src/reset.css
+    src/index.css
+    src/tokens.css
+    src/components.css
+    src/a11y.css
+
+Verified by measurement, not by eye: with all five loaded, every one of the 224
+elements on upstream's index.html occupies exactly the same box — same position,
+same size — as it does with the base alone.
+
+Measured as geometry rather than by comparing screenshots, because two things
+make a pixel diff of that page unreliable. index.css @imports a webfont over the
+network, so load timing decides whether a render gets the webfont or the
+fallback, and the two have different character widths — which moves every
+element on the page. The demo also embeds a video whose intrinsic height
+resolves a fraction of a pixel differently between runs. Neither has anything to
+do with the added CSS, and both will swamp a screenshot comparison. Run the
+check with remote fonts disabled and compare element boxes.

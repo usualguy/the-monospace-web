@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: 'Regenerate screenshot baselines and upload them as an artifact'
+        type: boolean
+        default: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    # The same image tools/visual-docker.sh uses locally. Screenshot baselines
+    # are rasteriser-specific, so the container is what makes a baseline
+    # generated on a laptop mean anything on a runner. Keep the tag in step
+    # with the @playwright/test version in package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --user root
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # pandoc builds the components page, jq is what the Makefile reads the
+      # version with. python3 runs the contrast check.
+      - name: Install build tools
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends pandoc jq python3 make
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      # --- the two checks that hold the design system's actual promises -----
+
+      - name: Contrast (WCAG AA, both themes)
+        run: python3 tools/check-contrast.py src/tokens.css
+
+      - name: Build the components page
+        run: make components.html
+
+      # The grid percentage is reported, not gated — it shifts with the
+      # fallback font, since character width decides where text wraps. But
+      # horizontal overflow IS gated: it is a yes/no fact, and a scrollbar's
+      # height is not a whole row, so it drifts everything below it.
+      #
+      # The upstream page is printed as a control but never gates the build:
+      # its own ASCII art overflows under the Linux fallback font, which is
+      # upstream's to fix, not this fork's.
+      - name: Character-grid alignment
+        run: |
+          # check-grid.js takes the browser from $CHROME. Ask Playwright where
+          # it put one rather than hardcoding a path that moves every release.
+          export CHROME="$(node -e "console.log(require('playwright-core').chromium.executablePath())")"
+
+          echo "::group::control — upstream page (reported only)"
+          node tools/check-grid.js index.html || true
+          echo "::endgroup::"
+
+          echo "components page (gated on overflow):"
+          node tools/check-grid.js components.html --limit=15
+
+      # --- storybook + screenshots -----------------------------------------
+
+      - name: Build Storybook
+        run: npm run build-storybook
+
+      - name: Screenshot tests
+        if: ${{ !inputs.update_snapshots }}
+        run: npx playwright test
+
+      - name: Regenerate screenshot baselines
+        if: ${{ inputs.update_snapshots }}
+        run: npx playwright test --update-snapshots
+
+      # A failed screenshot test is only actionable if you can see the diff.
+      - name: Upload report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+      # Run the workflow manually with update_snapshots to get a fresh set to
+      # commit, rather than hand-editing binaries.
+      - name: Upload regenerated baselines
+        if: ${{ inputs.update_snapshots }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-baselines
+          path: tests/__screenshots__/
+          retention-days: 14

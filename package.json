@@ -4,7 +4,14 @@
   "description": " A minimalist design exploration",
   "main": "src/index.css",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build",
+    "check:contrast": "python3 tools/check-contrast.py src/tokens.css",
+    "check:grid": "node tools/check-grid.js components.html",
+    "test:visual": "playwright test",
+    "test:visual:update": "playwright test --update-snapshots",
+    "test:visual:docker": "tools/visual-docker.sh",
+    "test:visual:docker:update": "tools/visual-docker.sh --update-snapshots"
   },
   "repository": {
     "type": "git",
@@ -19,12 +26,19 @@
     "url": "https://github.com/owickstrom/the-monospace-web/issues"
   },
   "homepage": "https://github.com/owickstrom/the-monospace-web#readme",
-
   "files": [
     "src/index.css",
     "src/reset.css",
     "src/index.js",
     "LICENSE",
     "README.md"
-  ]
+  ],
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@storybook/html-vite": "^10.5.8",
+    "storybook": "^10.5.8"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
 }

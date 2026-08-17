@@ -1,0 +1,422 @@
+/* ==========================================================================
+   tokens.css — design tokens layered over The Monospace Web
+   --------------------------------------------------------------------------
+   Load AFTER src/index.css. Source order matters: the bridge in §0 overrides
+   the literals index.css declares, including the ones inside its
+   prefers-color-scheme block.
+
+     <link rel="stylesheet" href="src/reset.css">
+     <link rel="stylesheet" href="src/index.css">
+     <link rel="stylesheet" href="src/tokens.css">     <-- this file
+     <link rel="stylesheet" href="src/components.css">
+     <link rel="stylesheet" href="src/a11y.css">
+
+   Nothing in index.css is edited. It is driven entirely by a handful of custom
+   properties, so re-pointing those at a full ramp is enough to give the whole
+   stylesheet a verified palette and a three-state dark mode.
+
+   Direction of travel matters, and it differs by kind of token:
+
+     METRICS  index.css -> here.  --line-height and --border-thickness stay
+              canonical and everything here derives from them. Redefining them
+              would give the grid two sources of truth, and they would drift.
+
+     COLOR    here -> index.css.  The ramps below become canonical and the
+              bridge re-points index.css's four color properties at them.
+   ========================================================================== */
+
+/* ==========================================================================
+   §0  BRIDGE
+   ========================================================================== */
+
+:root {
+  /* Metrics: derived, never redefined. */
+  --grid-unit: var(--line-height);          /* 1.20rem — the vertical atom */
+  --grid-col: 1ch;                          /*           the horizontal atom */
+  --border-width: var(--border-thickness);  /* 2px */
+  --border-width-thin: 1px;                 /* hairlines only (badge, kbd) */
+
+  /* Color: index.css's four properties, re-pointed at the ramps in §2. */
+  --text-color: var(--color-text);
+  --text-color-alt: var(--color-text-muted);
+  --background-color: var(--color-bg);
+  --background-color-alt: var(--color-bg-muted);
+}
+
+/* ==========================================================================
+   §1  RAW RAMPS  (theme-independent; never used directly by components)
+   --------------------------------------------------------------------------
+   Neutrals pass through the four grays index.css already used, which keep
+   their exact values and simply gain neighbours:
+       #eee -> n-100     #666 -> n-600     #111 -> n-950
+   Hue ramps are interpolated in OKLab, so steps are perceptually even rather
+   than evenly spaced in sRGB.
+
+   Step index carries a fixed contract in BOTH themes:
+       50/100   light-theme tint surfaces     500/600  light-theme ink
+       200/300  dark-theme ink, borders       800/900  dark-theme tint surfaces
+   ========================================================================== */
+
+:root {
+  --n-0:    #ffffff;
+  --n-50:   #f7f7f7;
+  --n-100:  #eeeeee;
+  --n-200:  #dddddd;
+  --n-300:  #c4c4c4;
+  --n-400:  #a0a0a0;
+  --n-500:  #808080;  /* 3.95:1 on white — NON-TEXT ONLY (borders, rules) */
+  --n-600:  #666666;
+  --n-700:  #4d4d4d;
+  --n-800:  #333333;
+  --n-900:  #1a1a1a;
+  --n-950:  #111111;
+  --n-1000: #000000;
+
+  --accent-50:  #ecf8ff;
+  --accent-100: #d6e9ff;
+  --accent-200: #a9cbff;
+  --accent-300: #7cacf8;
+  --accent-400: #5a91eb;
+  --accent-500: #3675de;
+  --accent-600: #0b57d0;
+  --accent-700: #0038b0;
+  --accent-800: #001d80;
+  --accent-900: #000e64;
+
+  --success-50:  #e7fff2;
+  --success-100: #cff9e1;
+  --success-200: #9ae9c1;
+  --success-300: #5bd9a0;
+  --success-400: #42b37e;
+  --success-500: #288e5c;
+  --success-600: #0a6b3d;
+  --success-700: #00582c;
+  --success-800: #003b17;
+  --success-900: #002a0c;
+
+  --warning-50:  #fff8df;
+  --warning-100: #ffeac1;
+  --warning-200: #f9d081;
+  --warning-300: #f0b429;
+  --warning-400: #c78f1b;
+  --warning-500: #a06c0c;
+  --warning-600: #7a4b00;
+  --warning-700: #693b00;
+  --warning-800: #482300;
+  --warning-900: #351600;
+
+  --danger-50:  #fff0ec;
+  --danger-100: #ffdcd6;
+  --danger-200: #ffb4ab;
+  --danger-300: #ff8a80;
+  --danger-400: #e66b60;
+  --danger-500: #cd4b40;
+  --danger-600: #b3261e;
+  --danger-700: #900000;
+  --danger-800: #660000;
+  --danger-900: #4d0000;
+}
+
+/* ==========================================================================
+   §2  SCALES
+   --------------------------------------------------------------------------
+   Vertical space in grid units, horizontal in characters. index.css samples
+   0.5 / 1 / 1.5 / 2 of the line unit; this completes the scale without
+   changing any of those values.
+   ========================================================================== */
+
+:root {
+  --space-0:    0;
+  --space-0-25: calc(var(--grid-unit) * 0.25);   /*  4.8px */
+  --space-0-5:  calc(var(--grid-unit) * 0.5);    /*  9.6px */
+  --space-1:    var(--grid-unit);                /* 19.2px */
+  --space-1-5:  calc(var(--grid-unit) * 1.5);    /* 28.8px */
+  --space-2:    calc(var(--grid-unit) * 2);      /* 38.4px */
+  --space-3:    calc(var(--grid-unit) * 3);      /* 57.6px */
+  --space-4:    calc(var(--grid-unit) * 4);      /* 76.8px */
+  --space-6:    calc(var(--grid-unit) * 6);
+  --space-8:    calc(var(--grid-unit) * 8);
+
+  --space-col-0-5: 0.5ch;
+  --space-col-1:   1ch;
+  --space-col-1-5: 1.5ch;
+  --space-col-2:   2ch;
+  --space-col-3:   3ch;
+  --space-col-4:   4ch;
+
+  /* Type. index.css sizes h1 and h2; these cover the rest and the small
+     sizes the components need. Every size is paired with a line box that is a
+     whole number of grid units in §3 of components.css. */
+  --font-size-xs:   0.75rem;
+  --font-size-sm:   0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg:   1.25rem;
+  --font-size-xl:   1.5rem;
+  --font-size-2xl:  2rem;
+  --font-size-3xl:  3rem;
+
+  --line-height-1: var(--grid-unit);
+  --line-height-2: calc(var(--grid-unit) * 2);
+  --line-height-3: calc(var(--grid-unit) * 3);
+
+  --letter-spacing-caps: 0.08em;
+  --letter-spacing-none: 0;
+
+  /* Radius is 0. That is the design language, not an omission — a character
+     grid has square cells. The only curve in index.css is the radio control,
+     which must read as round to be recognisable. There is deliberately no
+     intermediate scale: any value between these two is off-system. */
+  --radius-none: 0;
+  --radius-full: 9999px;
+
+  /* index.css has no shadows at all, and expresses depth as a 2px translate on
+     :active — a key being pressed, not a card floating. These keep that idiom:
+     zero blur, zero spread, offsets on the same 2px rhythm as the borders. */
+  --shadow-none: none;
+  --shadow-1: 2px 2px 0 0 var(--color-shadow);
+  --shadow-2: 4px 4px 0 0 var(--color-shadow);
+  --shadow-3: 8px 8px 0 0 var(--color-shadow);
+  --press-offset: 2px;
+
+  /* index.css declares no transitions. The scale exists so components can
+     state intent; nothing here is slow enough to wait on. */
+  --duration-instant: 0ms;
+  --duration-fast:    80ms;
+  --duration-base:    160ms;
+  --duration-slow:    240ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out:      cubic-bezier(0, 0, 0, 1);
+  --ease-step:     steps(4, end);
+
+  /* Sparse on purpose — new layers go between, not on top. */
+  --z-base:    0;
+  --z-sticky:  100;
+  --z-overlay: 200;
+  --z-modal:   300;
+  --z-toast:   400;
+}
+
+/* ==========================================================================
+   §3  SEMANTIC ALIASES — LIGHT (the default)
+   --------------------------------------------------------------------------
+   Components address ONLY these names, never the ramps in §1. Every pairing
+   is verified against WCAG AA by tools/check-contrast.py — >=4.5:1 for text,
+   >=3:1 for borders, focus rings and other non-text indicators.
+   ========================================================================== */
+
+:root {
+  --color-bg:         var(--n-0);
+  --color-bg-subtle:  var(--n-50);
+  --color-bg-muted:   var(--n-100);   /* index.css's --background-color-alt */
+  --color-bg-inset:   var(--n-100);
+  --color-bg-overlay: rgb(0 0 0 / 0.6);
+
+  --color-text:          var(--n-1000);  /* 21:1   on bg */
+  --color-text-muted:    var(--n-600);   /* 5.74:1 on bg, 4.95:1 on bg-muted */
+  --color-text-subtle:   var(--n-700);   /* 8.45:1 */
+  --color-text-inverse:  var(--n-0);
+  --color-text-disabled: var(--n-500);
+
+  --color-border:        var(--n-1000);
+  --color-border-muted:  var(--n-400);   /* decorative rules ONLY */
+  --color-border-strong: var(--n-1000);
+  --color-shadow:        var(--n-1000);
+
+  /* A dedicated token so the ring can be tuned independently of the accent.
+     6.39:1 on bg and 5.5:1 on bg-muted — well past the 3:1 non-text minimum
+     on every surface it can land on. */
+  --color-focus:       var(--accent-600);
+  --focus-ring-width:  2px;
+  --focus-ring-offset: 2px;
+
+  --color-action:                 var(--n-1000);
+  --color-action-hover:           var(--n-800);
+  --color-action-active:          var(--n-900);
+  --color-action-text:            var(--n-0);
+  --color-action-subtle-bg:       transparent;
+  --color-action-subtle-bg-hover: var(--n-100);
+
+  /* Light-theme rule: hued ink at step 600 on a step-50 tint, white text on a
+     step-600 solid fill. */
+  --color-accent:        var(--accent-600);
+  --color-accent-hover:  var(--accent-700);
+  --color-accent-bg:     var(--accent-50);
+  --color-accent-border: var(--accent-600);
+  --color-accent-text:   var(--n-0);       /* on an accent fill: 6.39:1 */
+
+  --color-success:        var(--success-600);
+  --color-success-hover:  var(--success-700);
+  --color-success-bg:     var(--success-50);
+  --color-success-border: var(--success-600);
+  --color-success-text:   var(--n-0);      /* 6.60:1 */
+
+  --color-warning:        var(--warning-600);
+  --color-warning-hover:  var(--warning-700);
+  --color-warning-bg:     var(--warning-50);
+  --color-warning-border: var(--warning-600);
+  --color-warning-text:   var(--n-0);      /* 7.41:1 */
+
+  --color-danger:        var(--danger-600);
+  --color-danger-hover:  var(--danger-700);
+  --color-danger-bg:     var(--danger-50);
+  --color-danger-border: var(--danger-600);
+  --color-danger-text:   var(--n-0);       /* 6.54:1 */
+
+  /* Contrast is intentionally reduced — WCAG exempts disabled controls — but
+     kept legible enough to read the label. */
+  --color-disabled-bg:     var(--n-50);
+  --color-disabled-border: var(--n-400);
+  --color-disabled-text:   var(--n-600);
+
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   §4  SEMANTIC ALIASES — DARK
+   --------------------------------------------------------------------------
+   Declared twice on purpose:
+     (a) under prefers-color-scheme, guarded so an explicit [data-theme=light]
+         beats a dark OS setting;
+     (b) under [data-theme=dark], so an explicit toggle wins in the other
+         direction on a system set to light.
+   The two blocks are kept byte-identical; edit them together.
+   check-contrast.py fails the build if they drift.
+
+   The flip is an INVERSION, not a recolour: hued ink moves 600 -> 300, tint
+   surfaces move 50 -> 900, and solid fills take BLACK text instead of white.
+   ========================================================================== */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg:         var(--n-1000);
+    --color-bg-subtle:  var(--n-950);
+    --color-bg-muted:   var(--n-950);
+    --color-bg-inset:   var(--n-900);
+    --color-bg-overlay: rgb(0 0 0 / 0.75);
+
+    --color-text:          var(--n-0);
+    --color-text-muted:    var(--n-400);
+    --color-text-subtle:   var(--n-300);
+    --color-text-inverse:  var(--n-1000);
+    --color-text-disabled: var(--n-500);
+
+    --color-border:        var(--n-0);
+    --color-border-muted:  var(--n-700);
+    --color-border-strong: var(--n-0);
+    --color-shadow:        var(--n-0);
+
+    --color-focus: var(--accent-300);
+
+    --color-action:                 var(--n-0);
+    --color-action-hover:           var(--n-200);
+    --color-action-active:          var(--n-300);
+    --color-action-text:            var(--n-1000);
+    --color-action-subtle-bg:       transparent;
+    --color-action-subtle-bg-hover: var(--n-900);
+
+    --color-accent:        var(--accent-300);
+    --color-accent-hover:  var(--accent-200);
+    --color-accent-bg:     var(--accent-900);
+    --color-accent-border: var(--accent-300);
+    --color-accent-text:   var(--n-1000);
+
+    --color-success:        var(--success-300);
+    --color-success-hover:  var(--success-200);
+    --color-success-bg:     var(--success-900);
+    --color-success-border: var(--success-300);
+    --color-success-text:   var(--n-1000);
+
+    --color-warning:        var(--warning-300);
+    --color-warning-hover:  var(--warning-200);
+    --color-warning-bg:     var(--warning-900);
+    --color-warning-border: var(--warning-300);
+    --color-warning-text:   var(--n-1000);
+
+    --color-danger:        var(--danger-300);
+    --color-danger-hover:  var(--danger-200);
+    --color-danger-bg:     var(--danger-900);
+    --color-danger-border: var(--danger-300);
+    --color-danger-text:   var(--n-1000);
+
+    --color-disabled-bg:     var(--n-950);
+    --color-disabled-border: var(--n-700);
+    --color-disabled-text:   var(--n-500);
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-bg:         var(--n-1000);
+  --color-bg-subtle:  var(--n-950);
+  --color-bg-muted:   var(--n-950);
+  --color-bg-inset:   var(--n-900);
+  --color-bg-overlay: rgb(0 0 0 / 0.75);
+
+  --color-text:          var(--n-0);
+  --color-text-muted:    var(--n-400);
+  --color-text-subtle:   var(--n-300);
+  --color-text-inverse:  var(--n-1000);
+  --color-text-disabled: var(--n-500);
+
+  --color-border:        var(--n-0);
+  --color-border-muted:  var(--n-700);
+  --color-border-strong: var(--n-0);
+  --color-shadow:        var(--n-0);
+
+  --color-focus: var(--accent-300);
+
+  --color-action:                 var(--n-0);
+  --color-action-hover:           var(--n-200);
+  --color-action-active:          var(--n-300);
+  --color-action-text:            var(--n-1000);
+  --color-action-subtle-bg:       transparent;
+  --color-action-subtle-bg-hover: var(--n-900);
+
+  --color-accent:        var(--accent-300);
+  --color-accent-hover:  var(--accent-200);
+  --color-accent-bg:     var(--accent-900);
+  --color-accent-border: var(--accent-300);
+  --color-accent-text:   var(--n-1000);
+
+  --color-success:        var(--success-300);
+  --color-success-hover:  var(--success-200);
+  --color-success-bg:     var(--success-900);
+  --color-success-border: var(--success-300);
+  --color-success-text:   var(--n-1000);
+
+  --color-warning:        var(--warning-300);
+  --color-warning-hover:  var(--warning-200);
+  --color-warning-bg:     var(--warning-900);
+  --color-warning-border: var(--warning-300);
+  --color-warning-text:   var(--n-1000);
+
+  --color-danger:        var(--danger-300);
+  --color-danger-hover:  var(--danger-200);
+  --color-danger-bg:     var(--danger-900);
+  --color-danger-border: var(--danger-300);
+  --color-danger-text:   var(--n-1000);
+
+  --color-disabled-bg:     var(--n-950);
+  --color-disabled-border: var(--n-700);
+  --color-disabled-text:   var(--n-500);
+
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   §5  REDUCED MOTION
+   --------------------------------------------------------------------------
+   Collapsed at the token level so every component inherits the preference
+   without needing its own media query.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --press-offset:  0px;
+  }
+}
