@@ -15,6 +15,11 @@ lists, tables, forms, grids, ASCII drawings — and everything in them works wit
 plain semantic HTML and no classes. The sections after that cover what this
 fork adds on top.
 
+[The original demo](index.html) &middot;
+[Storybook](storybook/) &middot;
+[Source](https://github.com/usualguy/the-monospace-web) &middot;
+[Upstream](https://github.com/owickstrom/the-monospace-web)
+
 Three stylesheets are added and none of the originals are edited:
 
 | File | What it adds |

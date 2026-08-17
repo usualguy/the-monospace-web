@@ -1,5 +1,13 @@
 # The Monospace Web — components fork
 
+**[Components](https://usualguy.github.io/the-monospace-web/components.html)**
+&nbsp;·&nbsp;
+**[Storybook](https://usualguy.github.io/the-monospace-web/storybook/)**
+&nbsp;·&nbsp;
+[The original demo](https://usualguy.github.io/the-monospace-web/)
+&nbsp;·&nbsp;
+[Upstream](https://github.com/owickstrom/the-monospace-web)
+
 A fork of **[The Monospace Web](https://github.com/owickstrom/the-monospace-web)**
 by Oskar Wickström, adding the parts a design system needs on top of his design.
 None of his files are edited. The original README follows below.
