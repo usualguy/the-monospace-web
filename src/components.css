@@ -1,0 +1,676 @@
+/* ==========================================================================
+   components.css — the components a UI needs, layered over index.css
+   --------------------------------------------------------------------------
+   Load after src/tokens.css. Contains NO literal colors: every value resolves
+   through a semantic alias, which is what makes the theme flip total.
+
+   This file deliberately contains nothing index.css already does. It does not
+   restyle headings, paragraphs, links, lists, tables, `details`, `pre`, the
+   tree, or the form controls — those are already correct and already on the
+   grid. Adding a second opinion about them is how a layer turns into a fork
+   of the design instead of an extension of it.
+
+   What is here, and why each earns its place:
+     - h3-h6            index.css sizes only h1/h2; the rest fall through to
+                        UA defaults, so h5/h6 render smaller than body copy
+     - blockquote, kbd,
+       dl, caption      no rule upstream
+     - select           absent from index.css's control rule, so it renders as
+                        an unstyled native widget beside styled siblings
+     - button variants  index.css has one button; a UI needs primary/danger/ghost
+     - card, dialog,
+       tabs, toast,
+       badge            no upstream equivalent
+     - states           index.css has no disabled or invalid styling
+     - utilities        row/stack/measure/grid-overlay
+
+   CLASSLESS FIRST, like index.css. Classes appear only for a variant an
+   element cannot express (.btn--primary), something with no semantic element
+   (.badge, .toast, .card), or an opt-in modifier (.table--striped). Tabs are
+   styled through their ARIA roles, so the styling cannot apply unless the
+   accessibility contract is honored.
+   ========================================================================== */
+
+/* ==========================================================================
+   §0  OWL RESET
+   --------------------------------------------------------------------------
+   index.css sets `* + * { margin-top: var(--line-height) }`, which is what
+   gives the document its rhythm. Inside a component that rule is wrong: a
+   card's body would be pushed a line away from its own header. Components
+   below manage their own internal spacing, so they opt out here.
+
+   Scoped to direct children only — prose *inside* a card body keeps the
+   document rhythm, which is the point.
+   ========================================================================== */
+
+/* `.grid` is upstream's, and its children need this too: the owl pushes every
+   cell after the first down by a row, so they stop lining up. It never shows
+   upstream because the only things put in a grid there are inputs, labels and
+   buttons, all of which index.css already zeroes margins on — so this states
+   an intent that is already true rather than changing one. Verified a no-op
+   against the upstream page. */
+.grid > * + *,
+.card > * + *,
+dialog > * + *,
+.toast > * + *,
+.toast > div > * + *,
+.row > * + *,
+.stack > * + *,
+[role="tablist"] > * + *,
+[role="tabpanel"] + [role="tabpanel"],
+[role="tablist"] + [role="tabpanel"],
+:is(input, textarea, select) + :is(small, .error-text),
+label + :is(input, textarea, select) {
+  margin-top: 0;
+}
+
+/* ==========================================================================
+   §0b  GROUND
+   --------------------------------------------------------------------------
+   index.css paints the background on `html` and leaves `body` transparent,
+   which is correct for a standalone document — html's background propagates
+   to the canvas.
+
+   It breaks the moment the page is embedded. When a host supplies its own
+   <html> and <body> and paints a ground of its own, a transparent body shows
+   the HOST's background while these tokens still resolve to the viewer's
+   theme: white text and white borders on a light ground, or the reverse.
+
+   Restating it on `body` costs nothing standalone — the two colours are the
+   same — and makes the page self-sufficient wherever it is mounted.
+   ========================================================================== */
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  /* Required by the line above, not decoration. index.css's debug grid is a
+     `z-index: -1` child of body. With body transparent it showed through; now
+     that body paints a background, a negative-z child would be hidden behind
+     it — body has `position: relative` but `z-index: auto`, so it forms no
+     stacking context and the child drops below the background. `isolation`
+     makes body a stacking context, which puts negative-z descendants back on
+     top of its own background. Remove this and Debug mode does nothing. */
+  isolation: isolate;
+}
+
+/* ==========================================================================
+   §1  TYPE — filling the h3-h6 gap
+   --------------------------------------------------------------------------
+   index.css sets font-size on h1 and h2 only. h3-h6 inherit the UA defaults,
+   which makes h5 and h6 SMALLER than body copy while still being forced into
+   a one-line box. Sizes below each sit in a whole number of grid units.
+   ========================================================================== */
+
+h3 { font-size: var(--font-size-lg);  line-height: var(--line-height-2); }
+h4 { font-size: var(--font-size-base); line-height: var(--line-height-1); }
+h5 { font-size: var(--font-size-sm);  line-height: var(--line-height-1); }
+h6 { font-size: var(--font-size-xs);  line-height: var(--line-height-1); color: var(--color-text-muted); }
+
+blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  /* The UA default here is 1em — 16px, which is not a grid row. Only the
+     bottom is set: the top is left to index.css's `* + *` rhythm. */
+  margin-bottom: var(--space-1);
+  padding-left: var(--space-col-2);
+  border-left: var(--border-width) solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+kbd {
+  padding: 0 var(--space-col-0-5);
+  font-size: var(--font-size-sm);
+  /* line-height 1 keeps the bordered inline box shorter than the line's
+     strut, so the key cap draws inside the line rather than growing it. */
+  line-height: 1;
+  border: var(--border-width-thin, 1px) solid var(--color-border);
+}
+
+/* A bare <textarea> in normal flow is an inline-block on a baseline, so its
+   line box reserves descender space underneath and everything after it sits
+   about 4px low. index.css never hits this because its own demo puts textareas
+   inside `.grid` flex containers, where vertical-align does not apply. This
+   sets a property upstream leaves unspecified rather than overriding one of
+   its choices — verified not to change the upstream page. */
+textarea { vertical-align: top; }
+
+dl { margin: 0; }
+dt { font-weight: var(--font-weight-medium); }
+dd { margin-left: var(--space-col-2); }
+
+caption {
+  padding-bottom: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-1);
+  color: var(--color-text-muted);
+  text-align: left;
+}
+
+/* ==========================================================================
+   §2  TABLE MODIFIERS
+   --------------------------------------------------------------------------
+   Opt-in only. index.css's cell padding is already correct — deliberately
+   asymmetric so that with collapsed borders each row is exactly two grid
+   units — and is not touched here.
+   ========================================================================== */
+
+.table--striped tbody tr:nth-child(even) { background: var(--color-bg-subtle); }
+
+.table--compact :is(th, td) {
+  padding-top: var(--space-0-25);
+  padding-bottom: var(--space-0-25);
+}
+
+.table--numeric td { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Keeps a wide table from making the whole page scroll sideways. */
+.table-scroll { overflow-x: auto; }
+
+/* A <table> inside <header> is a masthead — the classless companion to
+   index.css's `table.header`, for markup that would rather not carry a class.
+   The first cell holds the title and absorbs the slack; the rest shrink. */
+header > table :is(th, td) { width: 0; white-space: nowrap; }
+header > table td:first-child { width: 100%; white-space: normal; }
+header > table tr > td:last-child { text-align: right; }
+header > table :is(h1, h2, h3, h4, h5, h6) { margin: 0; }
+header > table :is(h1, h2, h3, h4, h5, h6) + p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   §3  SELECT
+   --------------------------------------------------------------------------
+   index.css styles `input, button, textarea` but not `select`, so a native
+   widget ends up sitting beside fully-styled siblings. Matched to the same
+   metrics here. The chevron is drawn with two currentColor gradients, so it
+   needs no wrapper element and no hardcoded color.
+   ========================================================================== */
+
+select {
+  display: block;
+  width: calc(round(down, 100%, 1ch));
+  height: calc(var(--line-height) * 2);
+  padding: 0 var(--space-col-4) 0 calc(1ch - var(--border-thickness));
+  margin: 0;
+  font: inherit;
+  line-height: normal;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border: var(--border-thickness) solid var(--color-border);
+  border-radius: var(--radius-none);
+  cursor: pointer;
+  appearance: none;
+
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.5ch - 5px) center,
+    calc(100% - 1.5ch) center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* ==========================================================================
+   §4  FIELD SUPPORT
+   ========================================================================== */
+
+/* A <small> directly after a field is that field's hint. Scoped to the
+   adjacent sibling so ordinary inline <small> in prose is left alone. */
+:is(input, textarea, select) + small,
+:is(input, textarea, select) + .error-text {
+  display: block;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-1);
+}
+:is(input, textarea, select) + small { color: var(--color-text-muted); }
+
+/* The error keeps a class because it needs the [!] prefix, which carries the
+   state for anyone who cannot separate the hues. */
+.error-text {
+  display: block;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-1);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-danger);
+}
+.error-text::before { content: "[!] "; }
+
+fieldset {
+  /* padding-top is 0 because the <legend> already occupies a line inside the
+     top border area; padding on top of it pushes the first control off. */
+  padding: 0 var(--space-col-2) calc(var(--space-1) - var(--border-width));
+  border: var(--border-width) solid var(--color-border-muted);
+}
+legend {
+  padding: 0 var(--space-col-0-5);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-caps);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-1);
+}
+
+/* NOTE: there is deliberately no rule here turning a checkbox/radio label into
+   a flex row. index.css already renders `<label><input type=checkbox> Text</label>`
+   correctly, and making the label a flex container silently breaks anything
+   that positions its own label text — its `.debug-toggle-label` is right
+   aligned, and flex discards that. Restyling what upstream already handles is
+   how a layer starts fighting its base. */
+
+/* ==========================================================================
+   §5  BUTTON VARIANTS
+   --------------------------------------------------------------------------
+   index.css already styles `button` — border, padding, height, uppercase,
+   hover, and the 2px press. Only the things it has no notion of are here:
+   intent variants, sizes, and `.btn` so a link can borrow the appearance.
+   ========================================================================== */
+
+button, .btn {
+  --btn-bg: var(--color-bg);
+  --btn-fg: var(--color-text);
+  --btn-border: var(--color-border);
+  --btn-bg-hover: var(--color-bg-muted);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border-color: var(--btn-border);
+}
+button:hover, .btn:hover { background: var(--btn-bg-hover); }
+
+/* For anchors and anything else that is not a <button>: reproduce the metrics
+   index.css gives real buttons, so the two line up in a row. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-col-1);
+  height: calc(var(--line-height) * 2);
+  padding: 0 calc(1ch - var(--border-thickness));
+  border: var(--border-thickness) solid var(--btn-border);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:active { transform: translate(var(--press-offset), var(--press-offset)); }
+
+.btn--primary {
+  --btn-bg: var(--color-action);
+  --btn-fg: var(--color-action-text);
+  --btn-border: var(--color-action);
+  --btn-bg-hover: var(--color-action-hover);
+}
+.btn--danger {
+  --btn-bg: var(--color-danger);
+  --btn-fg: var(--color-danger-text);
+  --btn-border: var(--color-danger);
+  --btn-bg-hover: var(--color-danger-hover);
+}
+/* Transparent border, not none, so a ghost occupies the same space as its
+   bordered siblings and the row does not shift. */
+.btn--ghost {
+  --btn-bg: var(--color-action-subtle-bg);
+  --btn-border: transparent;
+  --btn-bg-hover: var(--color-action-subtle-bg-hover);
+}
+
+/* One grid unit, not one and a half. A half-unit control looks harmless alone
+   but pushes every toolbar and card footer holding one off the grid. */
+.btn--sm {
+  height: var(--space-1);
+  padding: 0 calc(var(--space-col-1) - var(--border-width));
+  font-size: var(--font-size-xs);
+}
+.btn--lg {
+  height: var(--space-3);
+  padding: 0 calc(var(--space-col-3) - var(--border-width));
+  font-size: var(--font-size-lg);
+}
+.btn--block { display: flex; width: 100%; }
+
+/* Loading: a blinking terminal caret rather than a spinner. */
+[aria-busy="true"] { cursor: progress; }
+button[aria-busy="true"]::after,
+.btn[aria-busy="true"]::after {
+  content: "\2588";
+  margin-left: var(--space-col-0-5);
+  animation: mg-blink 1s steps(2, end) infinite;
+}
+@keyframes mg-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  button[aria-busy="true"]::after,
+  .btn[aria-busy="true"]::after { animation: none; opacity: 1; }
+}
+
+/* ==========================================================================
+   §6  CARD
+   --------------------------------------------------------------------------
+   No semantic element means "card", so this keeps its class — but its parts
+   are real <header> and <footer> elements, not __element classes.
+   Header and footer are each exactly two units tall INCLUDING their separator
+   border, so they are neutral when composed and the body alone decides the
+   card's height.
+   ========================================================================== */
+
+.card {
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--color-border);
+}
+
+.card > header {
+  padding: calc(var(--space-0-5) - var(--border-width) / 2) var(--space-col-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-caps);
+}
+.card > header > :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-1);
+}
+
+/* Half a unit less one border, which is the value that makes the card's total
+   height a whole number of units in all four compositions — body alone, body
+   with header, with footer, or with both:
+       borders 4 + header 38.4 + (15.2 + content) + footer 38.4 = 96 + content
+   A full unit of padding here looks more generous and puts the card, and
+   everything after it, permanently 2px off. */
+.card > div { padding: calc(var(--space-0-5) - var(--border-width)) var(--space-col-2); }
+.card > div > :last-child { margin-bottom: 0; }
+
+.card > footer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-col-1);
+  padding: calc(var(--space-0-5) - var(--border-width) / 2) var(--space-col-2);
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+}
+
+.card--raised { box-shadow: var(--shadow-2); }
+.card--muted  { background: var(--color-bg-muted); }
+
+/* ==========================================================================
+   §7  DIALOG
+   --------------------------------------------------------------------------
+   Native <dialog> — focus trapping, inertness and Esc-to-close come from the
+   platform instead of hand-rolled JS that usually gets them wrong. No class
+   needed; <header>/<div>/<footer> inside it are styled structurally.
+   ========================================================================== */
+
+dialog {
+  width: min(64ch, calc(100vw - var(--space-col-4)));
+  max-height: calc(100vh - var(--space-4));
+  padding: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-none);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+}
+dialog::backdrop { background: var(--color-bg-overlay); }
+
+dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-col-2);
+  padding: calc(var(--space-0-5) - var(--border-width) / 2) var(--space-col-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+dialog > header > :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-1);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-caps);
+}
+
+dialog > div {
+  padding: calc(var(--space-1) - var(--border-width)) var(--space-col-2);
+  overflow-y: auto;
+}
+
+dialog > footer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-col-1);
+  justify-content: flex-end;
+  padding: calc(var(--space-0-5) - var(--border-width) / 2) var(--space-col-2);
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+}
+
+/* Icon-only close control, in a dialog header or a toast. One unit, so a
+   header holding one is still two units tall. */
+.close {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: var(--space-1);
+  height: var(--space-1);
+  padding: 0;
+  background: transparent;
+  border: var(--border-width) solid transparent;
+  color: var(--color-text);
+}
+.close:hover { background: var(--color-bg-muted); border-color: var(--color-border); }
+
+/* The visual box stays on the grid; the hit area is enlarged past it so the
+   target clears 24px without the layout knowing about it. */
+.close::after {
+  content: "";
+  position: absolute;
+  inset: calc((24px - var(--space-1)) / -2);
+}
+
+/* ==========================================================================
+   §8  TABS
+   --------------------------------------------------------------------------
+   Styled through ARIA roles, not classes, so the visual state cannot drift
+   out of sync with the accessible state — if the roles and aria-selected are
+   wrong, it simply does not look like tabs.
+   ========================================================================== */
+
+[role="tablist"] {
+  display: flex;
+  margin-bottom: calc(var(--border-width) * -1);
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+}
+
+[role="tab"] {
+  flex: none;
+  height: calc(var(--line-height) * 2);
+  padding: 0 var(--space-col-2);
+  background: var(--color-bg-muted);
+  color: var(--color-text-muted);
+  border: var(--border-width) solid var(--color-border);
+  font-weight: var(--font-weight-medium);
+}
+[role="tab"] + [role="tab"] { border-left: 0; }
+[role="tab"]:hover { color: var(--color-text); }
+
+/* The selected tab joins its panel by erasing the border between them. */
+[role="tab"][aria-selected="true"] {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  border-bottom-color: var(--color-bg);
+}
+
+/* Half a unit less half a border. The strip and panel overlap by one border,
+   so the assembly is 38.4 - 2 + (2P + 4) + content; P = 8.6 is what makes that
+   land on a whole unit. */
+[role="tabpanel"] {
+  padding: calc(var(--space-0-5) - var(--border-width) / 2) var(--space-col-2);
+  border: var(--border-width) solid var(--color-border);
+}
+
+/* ==========================================================================
+   §9  BADGE
+   --------------------------------------------------------------------------
+   The word inside carries the state, so it survives in monochrome and for
+   anyone who cannot separate the hues.
+   ========================================================================== */
+
+.badge {
+  --badge-fg: var(--color-text);
+  --badge-border: var(--color-border);
+  --badge-bg: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-col-0-5);
+  height: var(--space-1);
+  padding: 0 var(--space-col-0-5);
+  /* top, not baseline: an inline-flex box aligned to the baseline reserves
+     descender space below the line, which makes any line containing a badge
+     taller than one unit. */
+  vertical-align: top;
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-caps);
+  white-space: nowrap;
+
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  border: 1px solid var(--badge-border);
+}
+
+.badge--accent  { --badge-fg: var(--color-accent);  --badge-border: var(--color-accent-border);  --badge-bg: var(--color-accent-bg); }
+.badge--success { --badge-fg: var(--color-success); --badge-border: var(--color-success-border); --badge-bg: var(--color-success-bg); }
+.badge--warning { --badge-fg: var(--color-warning); --badge-border: var(--color-warning-border); --badge-bg: var(--color-warning-bg); }
+.badge--danger  { --badge-fg: var(--color-danger);  --badge-border: var(--color-danger-border);  --badge-bg: var(--color-danger-bg); }
+
+.badge--solid                { --badge-fg: var(--color-action-text);  --badge-bg: var(--color-action);  --badge-border: var(--color-action); }
+.badge--solid.badge--accent  { --badge-fg: var(--color-accent-text);  --badge-bg: var(--color-accent); }
+.badge--solid.badge--success { --badge-fg: var(--color-success-text); --badge-bg: var(--color-success); }
+.badge--solid.badge--warning { --badge-fg: var(--color-warning-text); --badge-bg: var(--color-warning); }
+.badge--solid.badge--danger  { --badge-fg: var(--color-danger-text);  --badge-bg: var(--color-danger); }
+
+/* ==========================================================================
+   §10  TOAST
+   ========================================================================== */
+
+.toast-region {
+  position: fixed;
+  right: var(--space-col-2);
+  bottom: var(--space-1);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  width: min(56ch, calc(100vw - var(--space-col-4)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.toast-region > * { pointer-events: auto; margin-top: 0; }
+
+.toast {
+  --toast-fg: var(--color-text);
+  --toast-border: var(--color-border);
+  --toast-bg: var(--color-bg);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-col-1);
+  padding: calc(var(--space-0-5) - var(--border-width)) var(--space-col-1);
+
+  background: var(--toast-bg);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--toast-border);
+  box-shadow: var(--shadow-1);
+
+  animation: mg-toast-in var(--duration-base) var(--ease-out);
+}
+
+@keyframes mg-toast-in {
+  from { opacity: 0; transform: translateY(var(--space-0-5)); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+
+/* Glyph, not just color — the same reasoning as the badge. */
+.toast > b {
+  flex: none;
+  font-weight: var(--font-weight-bold);
+  color: var(--toast-fg);
+  line-height: var(--line-height-1);
+}
+.toast > div { flex: 1; min-width: 0; }
+.toast > div > p { margin: 0; }
+.toast > div > p:first-child { font-weight: var(--font-weight-bold); line-height: var(--line-height-1); }
+.toast > div > p + p {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-1);
+  color: var(--color-text-muted);
+}
+.toast > .close { color: var(--color-text-muted); }
+.toast > .close:hover { color: var(--color-text); background: transparent; border-color: transparent; }
+
+.toast--accent  { --toast-fg: var(--color-accent);  --toast-border: var(--color-accent-border);  --toast-bg: var(--color-accent-bg); }
+.toast--success { --toast-fg: var(--color-success); --toast-border: var(--color-success-border); --toast-bg: var(--color-success-bg); }
+.toast--warning { --toast-fg: var(--color-warning); --toast-border: var(--color-warning-border); --toast-bg: var(--color-warning-bg); }
+.toast--danger  { --toast-fg: var(--color-danger);  --toast-border: var(--color-danger-border);  --toast-bg: var(--color-danger-bg); }
+
+/* ==========================================================================
+   §11  UTILITIES
+   ========================================================================== */
+
+/* Row and column gaps are set separately on purpose: a `gap: 1ch` shorthand
+   also sets the row gap, so a wrapping row spaces its lines by a horizontal
+   unit — which is not a grid unit. flex-end, not center, because every
+   control height is a whole number of units: aligning bottoms keeps all the
+   tops on grid lines too. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  row-gap: var(--space-1);
+  column-gap: var(--space-col-1);
+}
+.stack { display: flex; flex-direction: column; gap: var(--space-1); }
+.measure { max-width: 80ch; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Reveals the character grid. Absolute, not fixed: a fixed overlay is pinned
+   to the viewport, so it stops agreeing with the content the moment you
+   scroll by anything that is not a whole grid unit — which makes correctly
+   aligned content look broken. */
+.grid-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-base);
+  margin-top: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(to bottom, var(--color-border-muted) 0 1px, transparent 1px 100%),
+    repeating-linear-gradient(to right,  var(--color-border-muted) 0 1px, transparent 1px 100%);
+  background-size: 1ch var(--grid-unit);
+  opacity: 0.35;
+}

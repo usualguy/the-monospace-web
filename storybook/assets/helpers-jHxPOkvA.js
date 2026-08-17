@@ -1,0 +1,1 @@
+import{t as e}from"./rolldown-runtime-Dh6celcD.js";function t(e,...t){let n=document.createElement(`div`);return n.innerHTML=String.raw({raw:e},...t).trim(),n}function n(){return(n=e((()=>{})))()}export{n,t};
