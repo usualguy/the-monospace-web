@@ -1119,6 +1119,52 @@ label:has(> input:disabled) {
   .header .nowrap { white-space: nowrap; }
 }
 
+/* --------------------------------------------------------------------------
+   The Mondrian cell
+   --------------------------------------------------------------------------
+   The one cell the header has no field for, filled with a De Stijl
+   composition instead of left blank. Purely decorative, so it is hidden from
+   assistive tech.
+
+   The lines are var(--text-color) showing through the grid gaps and the
+   untinted blocks are var(--background-color), so the composition inverts
+   with the theme and only the three primaries stay fixed. Its height matches
+   the inner height of the cells beside it -- half a line of padding above,
+   one line of content, half a line minus the border below -- so filling the
+   cell does not push the row off the character grid.
+   ------------------------------------------------------------------------ */
+
+td.mondrian {
+  padding: 0;
+}
+
+.mondrian-grid {
+  display: grid;
+  grid-template-columns: 5fr 3fr 2fr 4fr;
+  grid-template-rows: 1fr 1fr;
+  gap: var(--border-thickness);
+  height: calc(var(--line-height) * 2 - var(--border-thickness));
+  background: var(--text-color);
+}
+
+/* index.css puts a top margin on every element that follows a sibling, which
+   inside a grid would push the blocks out of their tracks. */
+.mondrian-grid > * {
+  margin: 0;
+  background: var(--background-color);
+}
+
+.mondrian-grid > :nth-child(1) { grid-column: 1; grid-row: 1 / 3; }
+.mondrian-grid > :nth-child(2) { grid-column: 2; grid-row: 1; }
+.mondrian-grid > :nth-child(3) { grid-column: 2; grid-row: 2; }
+.mondrian-grid > :nth-child(4) { grid-column: 3; grid-row: 1 / 3; }
+.mondrian-grid > :nth-child(5) { grid-column: 4; grid-row: 1; }
+.mondrian-grid > :nth-child(6) { grid-column: 4; grid-row: 2; }
+
+.mondrian-grid > .m-red    { background: #cf2027; }
+.mondrian-grid > .m-blue   { background: #1a3d8f; }
+.mondrian-grid > .m-yellow { background: #f2c53d; }
+
 /* index.css gives hr 1.5-line margins, which lands everything after it on a
    half-line. On a page this short that is the only thing off the grid, so the
    rule is squared up to whole lines. */
@@ -1141,22 +1187,30 @@ footer {
       <span class="subtitle">A usual place on the Web</span>
     </td>
     <th class="nowrap">Status</th>
-    <td class="width-min nowrap">Coming soon</td>
+    <td class="width-min nowrap">WIP</td>
   </tr>
   <tr>
-    <th class="nowrap">Updated</th>
-    <td class="width-min"><time style="white-space: pre;">2026-09-15</time></td>
+    <th class="nowrap">Created</th>
+    <td class="width-min"><time datetime="2026-09-15" style="white-space: pre;">2026-09-15</time></td>
   </tr>
   <tr>
     <th class="width-min nowrap">Author</th>
     <td class="width-auto"><cite>usualguy</cite></td>
-    <th class="width-min nowrap">Built with</th>
-    <td class="width-min nowrap"><a href="https://github.com/usualguy/the-monospace-web">Monospace Web</a></td>
+    <td class="mondrian" colspan="2">
+      <div class="mondrian-grid" aria-hidden="true">
+        <span class="m-red"></span>
+        <span class="m-plain"></span>
+        <span class="m-blue"></span>
+        <span class="m-yellow"></span>
+        <span class="m-plain"></span>
+        <span class="m-plain"></span>
+      </div>
+    </td>
   </tr>
 </table>
 
 <main>
-  <h1 class="coming-soon">Coming soon<span class="cursor">_</span></h1>
+  <h1 class="coming-soon">Coming soon<span class="cursor">/</span></h1>
 
   <p>Nothing here yet. The site is being put together one character cell at a
   time, on a monospace grid, and it will show up on this address when it is
