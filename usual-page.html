@@ -1092,8 +1092,45 @@ label:has(> input:disabled) {
    Page-specific: everything above is the design system, verbatim.
    ------------------------------------------------------------------------ */
 
-.coming-soon {
+/* The short header fields are labels and states, not prose: on anything wider
+   than a phone, keep each on its own line so the table shrinks around them
+   instead of breaking a two-word value in half. Below 480px the extra columns
+   need the freedom to wrap again. */
+@media screen and (min-width: 481px) {
+  .header .nowrap { white-space: nowrap; }
+}
+
+/* The header's fourth cell has no field to carry, so it is filled with the
+   system's blue rather than left blank.
+
+   The raw ramp step, not the semantic --color-accent: that one lightens in
+   the dark theme so accented TEXT keeps its contrast, and this cell holds no
+   text. A flat block of colour should read as the same blue in both themes.  */
+td.fill {
+  padding: 0;
+  background: var(--accent-600);
+}
+
+/* index.css's .grid splits the measure into equal columns of whole character
+   cells, sized from the number of children. The hero is two of them: the
+   heading in the first, the one line of copy in the second.
+
+   Both children arrive with the system's own vertical margins, which inside a
+   flex row would set the two columns at different heights. Zeroing them lets
+   .hero's single top margin do the spacing for the whole row. */
+.hero {
   margin-top: calc(var(--line-height) * 3);
+}
+
+.hero > * {
+  margin: 0;
+}
+
+/* The heading's line box is two lines tall, so its text sits on the second
+   one. Dropping the copy by a line puts the two on the same line of the grid
+   instead of leaving it floating against the heading's cap height. */
+.hero > p {
+  margin-top: var(--line-height);
 }
 
 /* A terminal cursor, one character cell wide, sitting on the grid. */
@@ -1110,60 +1147,6 @@ label:has(> input:disabled) {
 @media (prefers-reduced-motion: reduce) {
   .cursor { animation: none; }
 }
-
-/* The short header fields are labels and states, not prose: on anything wider
-   than a phone, keep each on its own line so the table shrinks around them
-   instead of breaking "Coming soon" in half. Below 480px the extra columns
-   need the freedom to wrap again. */
-@media screen and (min-width: 481px) {
-  .header .nowrap { white-space: nowrap; }
-}
-
-/* --------------------------------------------------------------------------
-   The Mondrian cell
-   --------------------------------------------------------------------------
-   The one cell the header has no field for, filled with a De Stijl
-   composition instead of left blank. Purely decorative, so it is hidden from
-   assistive tech.
-
-   The lines are var(--text-color) showing through the grid gaps and the
-   untinted blocks are var(--background-color), so the composition inverts
-   with the theme and only the three primaries stay fixed. Its height matches
-   the inner height of the cells beside it -- half a line of padding above,
-   one line of content, half a line minus the border below -- so filling the
-   cell does not push the row off the character grid.
-   ------------------------------------------------------------------------ */
-
-td.mondrian {
-  padding: 0;
-}
-
-.mondrian-grid {
-  display: grid;
-  grid-template-columns: 5fr 3fr 2fr 4fr;
-  grid-template-rows: 1fr 1fr;
-  gap: var(--border-thickness);
-  height: calc(var(--line-height) * 2 - var(--border-thickness));
-  background: var(--text-color);
-}
-
-/* index.css puts a top margin on every element that follows a sibling, which
-   inside a grid would push the blocks out of their tracks. */
-.mondrian-grid > * {
-  margin: 0;
-  background: var(--background-color);
-}
-
-.mondrian-grid > :nth-child(1) { grid-column: 1; grid-row: 1 / 3; }
-.mondrian-grid > :nth-child(2) { grid-column: 2; grid-row: 1; }
-.mondrian-grid > :nth-child(3) { grid-column: 2; grid-row: 2; }
-.mondrian-grid > :nth-child(4) { grid-column: 3; grid-row: 1 / 3; }
-.mondrian-grid > :nth-child(5) { grid-column: 4; grid-row: 1; }
-.mondrian-grid > :nth-child(6) { grid-column: 4; grid-row: 2; }
-
-.mondrian-grid > .m-red    { background: #cf2027; }
-.mondrian-grid > .m-blue   { background: #1a3d8f; }
-.mondrian-grid > .m-yellow { background: #f2c53d; }
 
 /* index.css gives hr 1.5-line margins, which lands everything after it on a
    half-line. On a page this short that is the only thing off the grid, so the
@@ -1196,25 +1179,15 @@ footer {
   <tr>
     <th class="width-min nowrap">Author</th>
     <td class="width-auto"><cite>usualguy</cite></td>
-    <td class="mondrian" colspan="2">
-      <div class="mondrian-grid" aria-hidden="true">
-        <span class="m-red"></span>
-        <span class="m-plain"></span>
-        <span class="m-blue"></span>
-        <span class="m-yellow"></span>
-        <span class="m-plain"></span>
-        <span class="m-plain"></span>
-      </div>
-    </td>
+    <td class="fill" colspan="2"></td>
   </tr>
 </table>
 
 <main>
-  <h1 class="coming-soon">Coming soon<span class="cursor">/</span></h1>
-
-  <p>Nothing here yet. The site is being put together one character cell at a
-  time, on a monospace grid, and it will show up on this address when it is
-  ready.</p>
+  <div class="grid hero">
+    <h1>Coming soon<span class="cursor">/</span></h1>
+    <p>Nothing here yet.</p>
+  </div>
 
   <hr />
 </main>
